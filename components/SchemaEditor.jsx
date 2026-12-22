@@ -174,7 +174,7 @@ function DataTab({ T, sel, setSel, setTable }) {
       <button className="btn sm ghost" onClick={() => setPaste(true)}>Paste CSV</button>
       <button className="btn sm ghost" onClick={() => download(`${sel.toLowerCase()}.csv`, toCSV([t.cols.map((c) => c.name), ...t.rows]), 'text/csv')}>Download CSV</button>
       <button className="btn sm" onClick={() => setTable(sel, (x) => ({ ...x, rows: [...x.rows, x.cols.map(() => null)] }))} disabled={t.rows.length >= 500}>Add row</button></>} />
-    <div className="tbl-wrap" style={{ maxHeight: 520 }}><table className="grid-ed"><thead><tr>{t.cols.map((c) => <th key={c.name}>{c.name}<div className="note" style={{ fontWeight: 400 }}>{c.type.toLowerCase()}{isPk(c) ? ' · PK' : ''}{isFk(c) ? ' · FK' : ''}</div></th>)}<th></th></tr></thead>
+    <div className="tbl-wrap" style={{ maxHeight: 520 }}><table className="t grid-ed"><thead><tr>{t.cols.map((c) => <th key={c.name}>{c.name}<div className="note" style={{ fontWeight: 400 }}>{c.type.toLowerCase()}{isPk(c) ? ' · PK' : ''}{isFk(c) ? ' · FK' : ''}</div></th>)}<th></th></tr></thead>
       <tbody>{t.rows.map((r, j) => <tr key={j}>{t.cols.map((c, i) => <td key={i}><input value={r[i] == null ? '' : String(r[i])} placeholder="NULL" onChange={(e) => setCell(j, i, e.target.value)} aria-label={`${c.name} row ${j + 1}`} /></td>)}
         <td><button className="btn sm ghost" aria-label="Delete row" onClick={() => setTable(sel, (x) => ({ ...x, rows: x.rows.filter((_, k) => k !== j) }))}>✕</button></td></tr>)}</tbody></table></div>
     {!t.rows.length && <Empty title="No rows">Add rows one at a time or paste CSV.</Empty>}
@@ -239,7 +239,7 @@ function SqlTab({ schemaId, doc, problems, queries, setQueries, runs, setRuns })
       <textarea className="sql-ed" value={sql} onChange={(e) => setSql(e.target.value)} spellCheck={false} aria-label="SQL editor"
         onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); } if (e.key === 'Tab') { e.preventDefault(); const s = e.target.selectionStart; setSql(sql.slice(0, s) + '  ' + sql.slice(e.target.selectionEnd)); requestAnimationFrame(() => { e.target.selectionStart = e.target.selectionEnd = s + 2; }); } }} />
       <div className="row" style={{ gap: 8, margin: '10px 0', flexWrap: 'wrap' }}>
-        <button className="btn" onClick={run} disabled={!!busy}>▶ Run</button>
+        <button className="btn p" onClick={run} disabled={!!busy}>▶ Run</button>
         <span className="note">Ctrl/⌘ + Enter</span>
         {dirty && <button className="btn sm ghost" onClick={update}>Save changes to “{cur.title}”</button>}
         <button className="btn sm ghost" onClick={() => setSaveAs({ title: '', description: '' })}>Save as new query</button>
@@ -252,7 +252,7 @@ function SqlTab({ schemaId, doc, problems, queries, setQueries, runs, setRuns })
       {error && <div className="err" style={{ whiteSpace: 'pre-wrap' }}>{error}</div>}
       {res && <>
         <p className="note">{res.fields.length ? `${res.total} row${res.total === 1 ? '' : 's'}${res.total > res.rows.length ? ` (first ${res.rows.length} shown)` : ''}` : `Done. ${res.affected} row${res.affected === 1 ? '' : 's'} affected`} · {res.ms.toFixed(1)} ms · {res.statements} statement{res.statements > 1 ? 's' : ''}</p>
-        {res.fields.length > 0 && <div className="tbl-wrap" style={{ maxHeight: 460 }}><table className="res"><thead><tr>{res.fields.map((f, i) => <th key={i}>{f}</th>)}</tr></thead>
+        {res.fields.length > 0 && <div className="tbl-wrap" style={{ maxHeight: 460 }}><table className="t res"><thead><tr>{res.fields.map((f, i) => <th key={i}>{f}</th>)}</tr></thead>
           <tbody>{res.rows.map((r, j) => <tr key={j}>{r.map((v, i) => <td key={i} className={v === null ? 'null' : typeof v === 'number' ? 'num' : ''}>{cellOut(v)}</td>)}</tr>)}</tbody></table></div>}
       </>}
       <p className="note" style={{ marginTop: 12 }}>Queries run in a private copy of PostgreSQL inside your browser, built from this schema and its sample rows. Nothing you run touches the server; only the SQL text and row count are kept in your history.</p>
