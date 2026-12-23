@@ -22,18 +22,29 @@ function link(A, B) {
 export default function Erd({ tables, selected, onSelect, onMove, readOnly }) {
   const svg = useRef(null);
   const [drag, setDrag] = useState(null);
+  const [fit, setFit] = useState(true);
+  const frozen = useRef(null);
   const names = Object.keys(tables);
-  const W = Math.max(900, ...names.map((n) => tables[n].x + BW + 40));
-  const H = Math.max(420, ...names.map((n) => box(tables[n]).y + box(tables[n]).h + 40));
+  // The canvas always covers every table. "Fit" scales the whole diagram to the card's width;
+  // "Actual size" keeps text full size and scrolls. While a table is dragged the frame holds still.
+  const PAD = 30;
+  const minX = Math.min(...names.map((n) => tables[n].x)), minY = Math.min(...names.map((n) => tables[n].y));
+  const maxX = Math.max(...names.map((n) => tables[n].x + BW)), maxY = Math.max(...names.map((n) => box(tables[n]).y + box(tables[n]).h));
+  const live = fit
+    ? { x: Math.max(0, minX - PAD), y: Math.max(0, minY - PAD), w: Math.max(480, maxX + PAD - Math.max(0, minX - PAD)), h: Math.max(240, maxY + PAD - Math.max(0, minY - PAD)) }
+    : { x: 0, y: 0, w: Math.max(900, maxX + 40), h: Math.max(420, maxY + 40) };
+  const vb = drag && frozen.current ? frozen.current : live;
+  const W = vb.w, H = vb.h;
   const rs = rels(tables);
   const related = new Set();
   if (selected) rs.forEach((r) => { if (r.from === selected) related.add(r.to); if (r.to === selected) related.add(r.from); });
-  const pt = (e) => { const r = svg.current.getBoundingClientRect(); return [(e.clientX - r.left) * (W / r.width), (e.clientY - r.top) * (H / r.height)]; };
+  const pt = (e) => { const r = svg.current.getBoundingClientRect(); return [vb.x + (e.clientX - r.left) * (W / r.width), vb.y + (e.clientY - r.top) * (H / r.height)]; };
   function down(e, n) {
     onSelect?.(n);
     if (readOnly) return;
     const [x, y] = pt(e);
     e.currentTarget.setPointerCapture?.(e.pointerId);
+    frozen.current = vb;
     setDrag({ n, dx: x - tables[n].x, dy: y - tables[n].y });
   }
   function move(e) {
@@ -42,8 +53,13 @@ export default function Erd({ tables, selected, onSelect, onMove, readOnly }) {
     onMove?.(drag.n, Math.max(0, Math.round((x - drag.dx) / 10) * 10), Math.max(0, Math.round((y - drag.dy) / 10) * 10));
   }
   return (
-    <div className="erd-wrap">
-      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} width={W} height={H} onPointerMove={move} onPointerUp={() => setDrag(null)} onPointerLeave={() => setDrag(null)} onClick={(e) => e.target === svg.current && onSelect?.(null)} role="img" aria-label="Entity relationship diagram">
+    <>
+    <div className="erd-tools">
+      <div className="seg" role="group" aria-label="Diagram size"><button type="button" aria-pressed={fit} className={fit ? 'on' : ''} onClick={() => setFit(true)}>Fit to width</button><button type="button" aria-pressed={!fit} className={!fit ? 'on' : ''} onClick={() => setFit(false)}>Actual size</button></div>
+      {!fit && <span className="note">Scroll the canvas to see every table.</span>}
+    </div>
+    <div className={'erd-wrap' + (fit ? ' fit' : '')}>
+      <svg ref={svg} viewBox={`${vb.x} ${vb.y} ${W} ${H}`} width={fit ? '100%' : W} height={fit ? undefined : H} preserveAspectRatio="xMinYMin meet" onPointerMove={move} onPointerUp={() => { setDrag(null); frozen.current = null; }} onPointerLeave={() => { setDrag(null); frozen.current = null; }} onClick={(e) => e.target === svg.current && onSelect?.(null)} role="img" aria-label="Entity relationship diagram">
         {rs.map((r, i) => {
           const L = link(box(tables[r.from]), box(tables[r.to])); const on = selected && (r.from === selected || r.to === selected);
           const off = (p, s) => (L.horiz ? [p[0] + s, p[1] - 6] : [p[0] + 6, p[1] + s]);
@@ -72,5 +88,6 @@ export default function Erd({ tables, selected, onSelect, onMove, readOnly }) {
         })}
       </svg>
     </div>
+    </>
   );
 }

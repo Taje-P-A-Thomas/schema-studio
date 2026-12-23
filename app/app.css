@@ -12,3 +12,5 @@
 .schema-card{display:block;color:inherit;text-decoration:none}.schema-card:hover{border-color:var(--brand)}
 .mini-erd{height:90px;background:var(--brand-soft);border-radius:8px;margin:10px 0;overflow:hidden}
 @media(max-width:900px){.colgrid{grid-template-columns:1fr 1fr}.colgrid>.h{display:none}}
+.erd-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.erd-wrap.fit svg{width:100%;height:auto}

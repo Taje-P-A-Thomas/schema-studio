@@ -69,7 +69,7 @@ export default function SchemaEditor({ initial }) {
     {err && <div className="err" style={{ marginBottom: 12 }}>{err}</div>}
     {problems.length > 0 && <div className="probs" style={{ marginBottom: 12 }}><b>Fix these before your changes can save:</b><ul style={{ margin: '4px 0 0 18px', padding: 0 }}>{problems.slice(0, 6).map((p, i) => <li key={i}>{p}</li>)}</ul></div>}
     <Tabs value={tab} onChange={setTab} tabs={[['diagram', 'Diagram'], ['tables', 'Tables & columns'], ['data', 'Sample data'], ['sql', 'SQL sandbox'], ['notes', 'Design notes']]} />
-    {tab === 'diagram' && <div className="grid" style={{ gridTemplateColumns: 'minmax(0,1fr) 320px', alignItems: 'start' }}>
+    {tab === 'diagram' && <div className="grid split">
       <Card><div className="row" style={{ marginBottom: 10 }}><b>Drag tables to arrange them. Click one to inspect it.</b><span className="sp" /><span className="note">N = many side · 1 = one side</span></div>
         {names.length ? <Erd tables={T} selected={sel} onSelect={setSel} onMove={onMove} /> : <Empty title="No tables yet">Press Add table to start.</Empty>}</Card>
       <Inspector T={T} sel={sel} rowsTotal={rowsTotal} onEdit={() => setTab('tables')} />
@@ -219,7 +219,7 @@ function SqlTab({ schemaId, doc, problems, queries, setQueries, runs, setRuns })
   async function remove(q) { try { await api(`/api/queries/${q.id}`, { method: 'DELETE', body: {} }); setQueries((qs) => qs.filter((x) => x.id !== q.id)); if (cur?.id === q.id) setCur(null); } catch (e) { setError(e.message); } }
   async function pin(q) { try { const r = await api(`/api/queries/${q.id}`, { method: 'PATCH', body: { pinned: !q.pinned } }); setQueries((qs) => qs.map((x) => (x.id === q.id ? r.query : x)).sort((a, b) => b.pinned - a.pinned)); } catch (e) { setError(e.message); } }
   const dirty = cur && cur.sql !== sql;
-  return (<div className="grid" style={{ gridTemplateColumns: '300px minmax(0,1fr)', alignItems: 'start' }}>
+  return (<div className="grid split-l">
     <Card title="Saved queries" sub="Click one to load it.">
       <div className="qlist">{queries.map((q) => (
         <div key={q.id} className={'qi' + (cur?.id === q.id ? ' on' : '')} role="button" tabIndex={0} onClick={() => { setCur(q); setSql(q.sql); setRes(null); setError(''); }} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.click()}>
