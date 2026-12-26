@@ -219,21 +219,22 @@ function SqlTab({ schemaId, doc, problems, queries, setQueries, runs, setRuns })
   async function remove(q) { try { await api(`/api/queries/${q.id}`, { method: 'DELETE', body: {} }); setQueries((qs) => qs.filter((x) => x.id !== q.id)); if (cur?.id === q.id) setCur(null); } catch (e) { setError(e.message); } }
   async function pin(q) { try { const r = await api(`/api/queries/${q.id}`, { method: 'PATCH', body: { pinned: !q.pinned } }); setQueries((qs) => qs.map((x) => (x.id === q.id ? r.query : x)).sort((a, b) => b.pinned - a.pinned)); } catch (e) { setError(e.message); } }
   const dirty = cur && cur.sql !== sql;
-  return (<div className="grid split-l">
+  return (<div className="grid split-l q-split">
     <Card title="Saved queries" sub="Click one to load it.">
       <div className="qlist">{queries.map((q) => (
         <div key={q.id} className={'qi' + (cur?.id === q.id ? ' on' : '')} role="button" tabIndex={0} onClick={() => { setCur(q); setSql(q.sql); setRes(null); setError(''); }} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.click()}>
-          <div className="row"><b>{q.pinned ? '★ ' : ''}{q.title}</b><span className="sp" />
-            <button className="btn sm ghost" title={q.pinned ? 'Unpin' : 'Pin'} onClick={(e) => { e.stopPropagation(); pin(q); }}>{q.pinned ? '☆' : '★'}</button>
-            <button className="btn sm ghost" title="Delete" onClick={(e) => { e.stopPropagation(); remove(q); }}>✕</button></div>
+          <div className="qi-h"><b>{q.title}</b>
+            <span className="qi-act">
+              <button className={'btn sm ghost ico' + (q.pinned ? ' pinned' : '')} title={q.pinned ? 'Unpin' : 'Pin to top'} aria-label={`${q.pinned ? 'Unpin' : 'Pin'} “${q.title}”`} aria-pressed={!!q.pinned} onClick={(e) => { e.stopPropagation(); pin(q); }} onKeyDown={(e) => e.stopPropagation()}>{q.pinned ? '★' : '☆'}</button>
+              <button className="btn sm ghost ico" title="Delete" aria-label={`Delete “${q.title}”`} onClick={(e) => { e.stopPropagation(); remove(q); }} onKeyDown={(e) => e.stopPropagation()}>✕</button>
+            </span></div>
           {q.description && <span>{q.description}</span>}
         </div>))}
         {!queries.length && <p className="note">No saved queries yet.</p>}
       </div>
       <h3 style={{ marginTop: 16 }}>Recent runs</h3>
       <div style={{ fontSize: 12.5 }}>{runs.slice(0, 8).map((r) => <div key={r.id} className="list-row" style={{ cursor: 'pointer' }} onClick={() => setSql(r.sql)} title="Load this SQL">
-        <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 190 }} className="mono">{r.sql.replace(/\s+/g, ' ')}</div><span className="sp" />
-        <span className={r.error ? 'tag bad' : 'note'}>{r.error ? 'error' : `${r.row_count} rows`}</span></div>)}</div>
+        <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: '1 1 0', minWidth: 0 }} className="mono">{r.sql.replace(/\s+/g, ' ')}</div><span className={r.error ? 'tag bad' : 'note'} style={{ flex: 'none' }}>{r.error ? 'error' : `${r.row_count} rows`}</span></div>)}</div>
     </Card>
     <Card>
       <textarea className="sql-ed" value={sql} onChange={(e) => setSql(e.target.value)} spellCheck={false} aria-label="SQL editor"
