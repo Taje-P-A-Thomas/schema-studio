@@ -1,5 +1,7 @@
 # Schema Studio
 
+![CI](https://github.com/Taje-P-A-Thomas/schema-studio/actions/workflows/ci.yml/badge.svg)
+
 Design a relational database on a live diagram, then run real PostgreSQL queries against it in the browser.
 
 **Live demo:** https://taje-schema-explorer.vercel.app  
@@ -50,6 +52,12 @@ Tables and keys are drawn on a drag-and-drop entity relationship diagram, and th
 ## Outcome
 
 Live with two worked examples: a university registrar and an auto parts store.
+
+## Checks
+
+`npm run lint`, `npm run format:check` and `npm test` (unit tests of the calculations) run anywhere.
+`npm run build && npm run test:smoke` starts the app against a Postgres `DATABASE_URL` and opens every page.
+GitHub Actions runs all of these on every push.
 
 ## Run it on your own computer
 
