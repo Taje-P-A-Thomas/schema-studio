@@ -11,7 +11,23 @@ export const POST = handler(db, async ({ user, body }) => {
     const id = await db.tx((c) => insertTemplate(c, user.id, body.template, name));
     return { id };
   }
-  const doc = { tables: { CUSTOMER: { x: 40, y: 40, cols: [{ name: 'customer_id', type: 'INT', key: 'pk', ref: '' }, { name: 'name', type: 'VARCHAR(80)', key: '', ref: '', notNull: true }, { name: 'email', type: 'VARCHAR(80)', key: '', ref: '', unique: true }], rows: [[1, 'Sample customer', 'sample@example.com']] } } };
-  const s = await db.one('INSERT INTO sch_schemas (user_id, name, description, doc) VALUES ($1,$2,$3,$4) RETURNING id', [user.id, name, str(body.description, 300), doc]);
+  const doc = {
+    tables: {
+      CUSTOMER: {
+        x: 40,
+        y: 40,
+        cols: [
+          { name: 'customer_id', type: 'INT', key: 'pk', ref: '' },
+          { name: 'name', type: 'VARCHAR(80)', key: '', ref: '', notNull: true },
+          { name: 'email', type: 'VARCHAR(80)', key: '', ref: '', unique: true },
+        ],
+        rows: [[1, 'Sample customer', 'sample@example.com']],
+      },
+    },
+  };
+  const s = await db.one(
+    'INSERT INTO sch_schemas (user_id, name, description, doc) VALUES ($1,$2,$3,$4) RETURNING id',
+    [user.id, name, str(body.description, 300), doc],
+  );
   return { id: s.id };
 });

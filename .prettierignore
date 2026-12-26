@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+package-lock.json
+*.min.js
+public/
+docs/
+*.md
+lib/templates.json
