@@ -35,6 +35,8 @@ function link(A, B) {
 }
 
 // Interactive diagram. Tables can be dragged; positions are reported through onMove.
+/** @param {{ tables: any, selected: any, onSelect: (name: any) => void,
+ *   onMove: (name: string, x: number, y: number) => void, readOnly?: boolean }} props */
 export default function Erd({ tables, selected, onSelect, onMove, readOnly }) {
   const svg = useRef(null);
   const [drag, setDrag] = useState(null);
