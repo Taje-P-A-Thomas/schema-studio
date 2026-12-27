@@ -6,6 +6,12 @@ import { toCSV, download } from '@pillar/core/fmt';
 import { isPk, isFk } from '@/lib/sqlgen';
 import { TablePicker } from './SchemaTables';
 
+/** @typedef {import('@/lib/types').Column} Column */
+/** @typedef {import('@/lib/types').Cell} Cell */
+/**
+ * @param {{ T: Record<string, import('@/lib/types').Table>, sel: string | null | undefined,
+ *   setSel: (n: string) => void, setTable: import('@/lib/types').TableEdits['setTable'] }} props
+ */
 export function DataTab({ T, sel, setSel, setTable }) {
   const [paste, setPaste] = useState(false);
   const [csv, setCsv] = useState('');
@@ -16,7 +22,9 @@ export function DataTab({ T, sel, setSel, setTable }) {
       </Card>
     );
   const t = T[sel];
-  const num = (c) => /INT|SERIAL|DECIMAL|NUMERIC|REAL|DOUBLE/i.test(c.type);
+  const num = (/** @type {Column} */ c) => /INT|SERIAL|DECIMAL|NUMERIC|REAL|DOUBLE/i.test(c.type);
+  /** A typed value as the column's kind: number, true/false or text (empty is null). */
+  /** @param {Column} c @param {string} v @returns {Cell} */
   const coerce = (c, v) =>
     v === ''
       ? null
@@ -25,6 +33,7 @@ export function DataTab({ T, sel, setSel, setTable }) {
         : /BOOL/i.test(c.type)
           ? /^(t|true|1|yes)$/i.test(v)
           : v;
+  /** @param {number} r @param {number} i @param {string} v */
   const setCell = (r, i, v) =>
     setTable(sel, (x) => ({
       ...x,
@@ -34,7 +43,9 @@ export function DataTab({ T, sel, setSel, setTable }) {
     }));
   function importCsv() {
     const lines = csv.trim().split(/\r?\n/).filter(Boolean);
+    /** @param {string} l @returns {string[]} */
     const parse = (l) => {
+      /** @type {string[]} */
       const out = [];
       let cur = '',
         q = false;
@@ -61,7 +72,8 @@ export function DataTab({ T, sel, setSel, setTable }) {
       rows[0].every((h, i) => h.trim().toLowerCase() === t.cols[i]?.name.toLowerCase())
     )
       rows = rows.slice(1);
-    setTable(sel, (x) => ({
+    // The import dialog belongs to the selected table.
+    setTable(/** @type {string} */ (sel), (x) => ({
       ...x,
       rows: [
         ...x.rows,

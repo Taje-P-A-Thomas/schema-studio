@@ -5,6 +5,10 @@ import { Card, Kpi, Empty } from '@pillar/core/ui';
 import { TYPES, ddlFor, pkOf, NAME_RE } from '@/lib/sqlgen';
 import { rels } from './Erd';
 
+/** @typedef {import('@/lib/types').TableEdits} TableEdits */
+/**
+ * @param {{ T: Record<string, import('@/lib/types').Table>, sel: string | null, rowsTotal: number, onEdit: () => void }} props
+ */
 export function Inspector({ T, sel, rowsTotal, onEdit }) {
   const rs = rels(T);
   if (!sel || !T[sel])
@@ -77,6 +81,10 @@ export function Inspector({ T, sel, rowsTotal, onEdit }) {
   );
 }
 
+/**
+ * @param {{ T: Record<string, import('@/lib/types').Table>, sel: string | null | undefined, setSel: (n: string) => void,
+ *   extra?: import('react').ReactNode }} props
+ */
 export function TablePicker({ T, sel, setSel, extra }) {
   return (
     <div className="row" style={{ marginBottom: 12, gap: 8, flexWrap: 'wrap' }}>
@@ -96,6 +104,10 @@ export function TablePicker({ T, sel, setSel, extra }) {
   );
 }
 
+/**
+ * @param {Omit<TableEdits, 'setTable'> & { T: Record<string, import('@/lib/types').Table>, sel: string | null | undefined,
+ *   setSel: (n: string) => void }} props
+ */
 export function TablesTab({
   T,
   sel,
@@ -183,6 +195,10 @@ export function TablesTab({
   );
 }
 
+/**
+ * @param {Pick<TableEdits, 'setCol' | 'dropCol' | 'moveCol'> & { c: import('@/lib/types').Column, i: number,
+ *   n: string, last: boolean, others: string[] }} props
+ */
 function ColRow({ c, i, n, last, others, setCol, dropCol, moveCol }) {
   const fk = c.key === 'fk' || c.key === 'pkfk';
   return (

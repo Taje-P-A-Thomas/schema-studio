@@ -5,8 +5,16 @@ import { isPk, isFk } from '@/lib/sqlgen';
 export const BW = 230,
   HH = 28,
   RH = 20;
+/** @typedef {import('@/lib/types').Table} Table */
+/** @param {Table} t */
 const box = (t) => ({ x: t.x, y: t.y, w: BW, h: HH + t.cols.length * RH + 6 });
+/**
+ * Every foreign key between tables that exist.
+ * @param {Record<string, Table>} tables
+ * @returns {{ from: string, to: string, col: string }[]}
+ */
 export function rels(tables) {
+  /** @type {{ from: string, to: string, col: string }[]} */
   const r = [];
   Object.entries(tables).forEach(([n, t]) =>
     t.cols.forEach((c) => {
@@ -15,10 +23,14 @@ export function rels(tables) {
   );
   return r;
 }
+/** @typedef {{ x: number, y: number, w: number, h: number }} Box */
+/** @param {Box} A @param {Box} B */
 function link(A, B) {
   const ac = [A.x + A.w / 2, A.y + A.h / 2],
     bc = [B.x + B.w / 2, B.y + B.h / 2];
-  let p1, p2, horiz;
+  /** @type {number[]} */
+  let p1, p2;
+  let horiz;
   if (Math.abs(ac[0] - bc[0]) > BW * 0.9) {
     horiz = true;
     p1 = [ac[0] < bc[0] ? A.x + A.w : A.x, ac[1]];
@@ -35,13 +47,16 @@ function link(A, B) {
 }
 
 // Interactive diagram. Tables can be dragged; positions are reported through onMove.
-/** @param {{ tables: any, selected: any, onSelect: (name: any) => void,
- *   onMove: (name: string, x: number, y: number) => void, readOnly?: boolean }} props */
+/** @param {{ tables: Record<string, Table>, selected?: string | null, onSelect?: (name: string | null) => void,
+ *   onMove?: (name: string, x: number, y: number) => void, readOnly?: boolean }} props
+ *   onSelect gets null when the empty canvas is clicked */
 export default function Erd({ tables, selected, onSelect, onMove, readOnly }) {
-  const svg = useRef(null);
-  const [drag, setDrag] = useState(null);
+  const svg = useRef(/** @type {SVGSVGElement | null} */ (null));
+  const [drag, setDrag] = useState(
+    /** @type {{ n: string, dx: number, dy: number } | null} */ (null),
+  );
   const [fit, setFit] = useState(true);
-  const frozen = useRef(null);
+  const frozen = useRef(/** @type {Box | null} */ (null));
   const names = Object.keys(tables);
   // The canvas always covers every table. "Fit" scales the whole diagram to the card's width;
   // "Actual size" keeps text full size and scrolls. While a table is dragged the frame holds still.
@@ -68,13 +83,14 @@ export default function Erd({ tables, selected, onSelect, onMove, readOnly }) {
       if (r.from === selected) related.add(r.to);
       if (r.to === selected) related.add(r.from);
     });
-  const pt = (e) => {
-    const r = svg.current.getBoundingClientRect();
+  const pt = (/** @type {import('react').PointerEvent} */ e) => {
+    const r = /** @type {SVGSVGElement} */ (svg.current).getBoundingClientRect();
     return [
       vb.x + (e.clientX - r.left) * (W / r.width),
       vb.y + (e.clientY - r.top) * (H / r.height),
     ];
   };
+  /** @param {import('react').PointerEvent<Element>} e @param {string} n */
   function down(e, n) {
     onSelect?.(n);
     if (readOnly) return;
@@ -83,6 +99,7 @@ export default function Erd({ tables, selected, onSelect, onMove, readOnly }) {
     frozen.current = vb;
     setDrag({ n, dx: x - tables[n].x, dy: y - tables[n].y });
   }
+  /** @param {import('react').PointerEvent} e */
   function move(e) {
     if (!drag) return;
     const [x, y] = pt(e);
@@ -138,7 +155,8 @@ export default function Erd({ tables, selected, onSelect, onMove, readOnly }) {
           {rs.map((r, i) => {
             const L = link(box(tables[r.from]), box(tables[r.to]));
             const on = selected && (r.from === selected || r.to === selected);
-            const off = (p, s) => (L.horiz ? [p[0] + s, p[1] - 6] : [p[0] + 6, p[1] + s]);
+            const off = (/** @type {number[]} */ p, /** @type {number} */ s) =>
+              L.horiz ? [p[0] + s, p[1] - 6] : [p[0] + 6, p[1] + s];
             const a = off(
               L.p1,
               L.horiz ? (L.p1[0] < L.p2[0] ? 8 : -14) : L.p1[1] < L.p2[1] ? 14 : -6,

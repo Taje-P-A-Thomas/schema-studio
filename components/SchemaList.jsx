@@ -5,12 +5,14 @@ import { useState } from 'react';
 import { PageHead, Card, Empty, Modal, Seg } from '@pillar/core/ui';
 import { api, F } from '@pillar/core/fmt';
 
+/** @param {{ schemas: import('@/lib/types').SchemaSummary[] }} props */
 export default function SchemaList({ schemas }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ name: '', template: '', description: '' });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  /** @param {import('react').FormEvent} e */
   async function create(e) {
     e.preventDefault();
     setBusy(true);
@@ -19,7 +21,7 @@ export default function SchemaList({ schemas }) {
       const r = await api('/api/schemas', { body: f });
       router.push(`/schemas/${r.id}`);
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
       setBusy(false);
     }
   }

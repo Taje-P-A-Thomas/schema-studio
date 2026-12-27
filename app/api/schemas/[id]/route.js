@@ -27,8 +27,8 @@ export const PATCH = handler(db, async ({ user, params, body }) => {
   if (Array.isArray(body.notes))
     notes = body.notes
       .slice(0, 30)
-      .map((n) => [str(n[0], 120), str(n[1], 2000)])
-      .filter((n) => n[0] || n[1]);
+      .map((/** @type {unknown[]} */ n) => [str(n[0], 120), str(n[1], 2000)])
+      .filter((/** @type {string[]} */ n) => n[0] || n[1]);
   const name = body.name != null ? str(body.name, 100) || cur.name : cur.name;
   const r = await db.one(
     'UPDATE sch_schemas SET name=$1, description=$2, doc=$3, notes=$4, updated_at=now() WHERE id=$5 RETURNING updated_at',

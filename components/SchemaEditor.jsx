@@ -10,8 +10,12 @@ import { Inspector, TablesTab } from './SchemaTables';
 import { DataTab } from './SchemaData';
 import { SqlTab } from './SchemaSql';
 
+/** @typedef {import('@/lib/types').Table} Table */
+/** @typedef {import('@/lib/types').TableEdits} TableEdits */
+/** @returns {import('@/lib/types').Column} */
 const blankCol = () => ({ name: 'new_column', type: 'VARCHAR(40)', key: '', ref: '' });
 
+/** @param {{ initial: import('@/lib/types').Schema }} props */
 export default function SchemaEditor({ initial }) {
   const router = useRouter();
   const [tab, setTab] = useState('diagram');
@@ -19,7 +23,8 @@ export default function SchemaEditor({ initial }) {
   const [description, setDescription] = useState(initial.description);
   const [doc, setDoc] = useState(initial.doc);
   const [notes, setNotes] = useState(initial.notes || []);
-  const [sel, setSel] = useState(null);
+  // The selected table's name.
+  const [sel, setSel] = useState(/** @type {string | null} */ (null));
   const [queries, setQueries] = useState(initial.queries);
   const [runs, setRuns] = useState(initial.runs);
   const [err, setErr] = useState('');
@@ -33,8 +38,13 @@ export default function SchemaEditor({ initial }) {
 
   const T = doc.tables;
   const names = Object.keys(T);
+  /** @type {TableEdits['setTable']} */
   const setTable = (n, fn) => setDoc((d) => ({ tables: { ...d.tables, [n]: fn(d.tables[n]) } }));
-  const onMove = useCallback((n, x, y) => setTable(n, (t) => ({ ...t, x, y })), []);
+  const onMove = useCallback(
+    (/** @type {string} */ n, /** @type {number} */ x, /** @type {number} */ y) =>
+      setTable(n, (t) => ({ ...t, x, y })),
+    [],
+  );
   function addTable() {
     let i = 1;
     while (T['NEW_TABLE' + (i > 1 ? '_' + i : '')]) i++;
@@ -54,9 +64,11 @@ export default function SchemaEditor({ initial }) {
     setSel(n);
     setTab('tables');
   }
+  /** @type {TableEdits['renameTable']} */
   function renameTable(old, nu) {
     if (!nu || nu === old || T[nu]) return;
     setDoc((d) => {
+      /** @type {Record<string, Table>} */
       const out = {};
       for (const [k, t] of Object.entries(d.tables))
         out[k === old ? nu : k] = {
@@ -67,8 +79,10 @@ export default function SchemaEditor({ initial }) {
     });
     setSel(nu);
   }
+  /** @type {TableEdits['dropTable']} */
   function dropTable(n) {
     setDoc((d) => {
+      /** @type {Record<string, Table>} */
       const out = {};
       for (const [k, t] of Object.entries(d.tables))
         if (k !== n)
@@ -82,24 +96,29 @@ export default function SchemaEditor({ initial }) {
     });
     setSel(null);
   }
+  /** @type {TableEdits['setCol']} */
   const setCol = (n, i, patch) =>
     setTable(n, (t) => ({ ...t, cols: t.cols.map((c, j) => (j === i ? { ...c, ...patch } : c)) }));
+  /** @type {TableEdits['addCol']} */
   const addCol = (n) =>
     setTable(n, (t) => ({
       ...t,
       cols: [...t.cols, blankCol()],
       rows: t.rows.map((r) => [...r, null]),
     }));
+  /** @type {TableEdits['dropCol']} */
   const dropCol = (n, i) =>
     setTable(n, (t) => ({
       ...t,
       cols: t.cols.filter((_, j) => j !== i),
       rows: t.rows.map((r) => r.filter((_, j) => j !== i)),
     }));
+  /** @type {TableEdits['moveCol']} */
   const moveCol = (n, i, d) =>
     setTable(n, (t) => {
       const j = i + d;
       if (j < 0 || j >= t.cols.length) return t;
+      /** @template X @param {X[]} a */
       const sw = (a) => {
         const b = [...a];
         [b[i], b[j]] = [b[j], b[i]];
@@ -114,7 +133,7 @@ export default function SchemaEditor({ initial }) {
       router.push('/');
       router.refresh();
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     }
   }
   async function dup() {
@@ -122,7 +141,7 @@ export default function SchemaEditor({ initial }) {
       const r = await api(`/api/schemas/${initial.id}/duplicate`, { body: {} });
       router.push(`/schemas/${r.id}`);
     } catch (e) {
-      setErr(e.message);
+      setErr(/** @type {Error} */ (e).message);
     }
   }
   const rowsTotal = names.reduce((a, n) => a + (T[n].rows?.length || 0), 0);

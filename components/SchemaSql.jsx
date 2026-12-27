@@ -5,20 +5,34 @@ import { Card, Modal } from '@pillar/core/ui';
 import { api, toCSV, download } from '@pillar/core/fmt';
 import { buildDb, runSql } from './sandbox';
 
+/** @typedef {import('@/lib/types').Query} Query */
+/** @typedef {import('@/lib/types').Run} Run */
+/** @param {unknown} v */
 const cellOut = (v) =>
   v === null ? 'NULL' : typeof v === 'object' ? JSON.stringify(v) : String(v);
 
+/**
+ * @param {{ schemaId: number, doc: import('@/lib/types').Doc, problems: string[], queries: Query[],
+ *   setQueries: import('react').Dispatch<import('react').SetStateAction<Query[]>>, runs: Run[],
+ *   setRuns: import('react').Dispatch<import('react').SetStateAction<Run[]>> }} props
+ */
 export function SqlTab({ schemaId, doc, problems, queries, setQueries, runs, setRuns }) {
-  const [cur, setCur] = useState(queries[0] || null);
+  const [cur, setCur] = useState(/** @type {Query | null} */ (queries[0] || null));
   const [sql, setSql] = useState(queries[0]?.sql || 'SELECT 1;');
-  const [res, setRes] = useState(null);
+  const [res, setRes] = useState(/** @type {import('./sandbox').RunResult | null} */ (null));
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
-  const [warn, setWarn] = useState([]);
-  const [saveAs, setSaveAs] = useState(null);
-  const box = useRef({ db: null, key: '' });
+  const [warn, setWarn] = useState(/** @type {string[]} */ ([]));
+  // The save-as dialog's fields, or null while it is closed.
+  const [saveAs, setSaveAs] = useState(
+    /** @type {{ title: string, description: string } | null} */ (null),
+  );
+  const box = useRef(
+    /** @type {{ db: import('./sandbox').PgliteDb | null, key: string }} */ ({ db: null, key: '' }),
+  );
   const key = JSON.stringify(doc);
 
+  /** @param {boolean} [force] rebuild even if the schema hasn't changed */
   async function ensure(force) {
     if (!force && box.current.db && box.current.key === key) return box.current.db;
     setBusy('Building your database in the browser…');
@@ -45,8 +59,8 @@ export function SqlTab({ schemaId, doc, problems, queries, setQueries, runs, set
       out = await runSql(db, sql);
       setRes(out);
     } catch (e) {
-      msg = e.message;
-      setError(e.message);
+      msg = /** @type {Error} */ (e).message;
+      setError(/** @type {Error} */ (e).message);
     } finally {
       setBusy('');
     }
@@ -64,14 +78,17 @@ export function SqlTab({ schemaId, doc, problems, queries, setQueries, runs, set
     } catch {}
   }
   async function update() {
+    // Update is offered only for the loaded query.
+    const q0 = /** @type {Query} */ (cur);
     try {
-      const r = await api(`/api/queries/${cur.id}`, { method: 'PATCH', body: { sql } });
-      setQueries((qs) => qs.map((q) => (q.id === cur.id ? r.query : q)));
+      const r = await api(`/api/queries/${q0.id}`, { method: 'PATCH', body: { sql } });
+      setQueries((qs) => qs.map((q) => (q.id === q0.id ? r.query : q)));
       setCur(r.query);
     } catch (e) {
-      setError(e.message);
+      setError(/** @type {Error} */ (e).message);
     }
   }
+  /** @param {import('react').FormEvent} e */
   async function create(e) {
     e.preventDefault();
     try {
@@ -80,26 +97,30 @@ export function SqlTab({ schemaId, doc, problems, queries, setQueries, runs, set
       setCur(r.query);
       setSaveAs(null);
     } catch (e) {
-      setError(e.message);
+      setError(/** @type {Error} */ (e).message);
     }
   }
+  /** @param {Query} q */
   async function remove(q) {
     try {
       await api(`/api/queries/${q.id}`, { method: 'DELETE', body: {} });
       setQueries((qs) => qs.filter((x) => x.id !== q.id));
       if (cur?.id === q.id) setCur(null);
     } catch (e) {
-      setError(e.message);
+      setError(/** @type {Error} */ (e).message);
     }
   }
+  /** @param {Query} q */
   async function pin(q) {
     try {
       const r = await api(`/api/queries/${q.id}`, { method: 'PATCH', body: { pinned: !q.pinned } });
       setQueries((qs) =>
-        qs.map((x) => (x.id === q.id ? r.query : x)).sort((a, b) => b.pinned - a.pinned),
+        qs
+          .map((x) => (x.id === q.id ? r.query : x))
+          .sort((a, b) => Number(b.pinned) - Number(a.pinned)),
       );
     } catch (e) {
-      setError(e.message);
+      setError(/** @type {Error} */ (e).message);
     }
   }
   const dirty = cur && cur.sql !== sql;
