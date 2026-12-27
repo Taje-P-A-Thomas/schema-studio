@@ -3,6 +3,7 @@ import { requireUser } from '@pillar/core/auth';
 import { PageHead, Card, Empty } from '@pillar/core/ui';
 import { F } from '@pillar/core/fmt';
 import { db } from '@/lib/db';
+import { When } from '@pillar/core/date-format';
 export const dynamic = 'force-dynamic';
 export default async function Page() {
   const user = await requireUser(db);
@@ -50,7 +51,9 @@ export default async function Page() {
                       <Link href={`/schemas/${q.schema_id}`}>{q.schema_name}</Link>
                     </td>
                     <td>{q.runs}</td>
-                    <td className="note">{F.d(q.updated_at)}</td>
+                    <td className="note">
+                      <When value={q.updated_at} />
+                    </td>
                   </tr>
                 ))}
               </tbody>

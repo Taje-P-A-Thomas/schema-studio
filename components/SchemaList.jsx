@@ -4,9 +4,11 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { PageHead, Card, Empty, Modal, Seg } from '@pillar/core/ui';
 import { api, F } from '@pillar/core/fmt';
+import { useDateFormat } from '@pillar/core/date-format';
 
 /** @param {{ schemas: import('@/lib/types').SchemaSummary[] }} props */
 export default function SchemaList({ schemas }) {
+  const df = useDateFormat();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({ name: '', template: '', description: '' });
@@ -50,8 +52,8 @@ export default function SchemaList({ schemas }) {
                 <span className="tag">{s.n_queries} queries</span>
               </div>
               <p className="note" style={{ marginTop: 10, marginBottom: 0 }}>
-                Edited {F.d(s.updated_at)}
-                {s.last_run ? ` · last query ${F.dt(s.last_run)}` : ''}
+                Edited {F.d(s.updated_at, df)}
+                {s.last_run ? ` · last query ${F.dt(s.last_run, df)}` : ''}
               </p>
             </Link>
           ))}

@@ -4,6 +4,7 @@ import { PageHead, Card, Kpi, Empty } from '@pillar/core/ui';
 import { Chart } from '@pillar/core/charts';
 import { F } from '@pillar/core/fmt';
 import { db } from '@/lib/db';
+import { When } from '@pillar/core/date-format';
 export const dynamic = 'force-dynamic';
 export default async function Page() {
   const user = await requireUser(db);
@@ -61,7 +62,7 @@ export default async function Page() {
                 {runs.map((r) => (
                   <tr key={r.id}>
                     <td className="note" style={{ whiteSpace: 'nowrap' }}>
-                      {F.dt(r.ran_at)}
+                      <When value={r.ran_at} time />
                     </td>
                     <td>
                       <Link href={`/schemas/${r.schema_id}`}>{r.schema_name}</Link>
