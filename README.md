@@ -8,7 +8,16 @@ Design a relational database on a live diagram, then run real PostgreSQL queries
 **Portfolio pillar:** Data & Governance  
 **More of my work:** [all projects](https://github.com/Taje-P-A-Thomas?tab=repositories)
 
-![Screenshot](docs/screenshot.jpg)
+## Screenshots
+
+![Your schemas: two worked examples with table, key and row counts](docs/screenshots/schemas.jpg)
+_Your schemas: two worked examples with table, key and row counts._
+
+![Entity relationship diagram with primary and foreign keys and an inspector](docs/screenshots/er-diagram.jpg)
+_Entity relationship diagram with primary and foreign keys and an inspector._
+
+![Owner view (read-only in the demo): accounts, data health and recent activity](docs/screenshots/owner-view.jpg)
+_Owner view (read-only in the demo): accounts, data health and recent activity._
 
 ## The problem
 
