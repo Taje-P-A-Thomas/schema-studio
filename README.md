@@ -4,6 +4,8 @@
 
 Design a relational database on a live diagram, then run real PostgreSQL queries against it in the browser.
 
+Designed and Developed by Tajé Pierre André Thomas.
+
 **Live demo:** https://taje-schema-explorer.vercel.app  
 **Portfolio pillar:** Data & Governance  
 **More of my work:** [all projects](https://github.com/Taje-P-A-Thomas?tab=repositories)
